@@ -66,8 +66,10 @@ export default function App() {
     const getCurrentGif = () => GIF_SEQUENCE[Math.min(noCount, GIF_SEQUENCE.length - 1)];
 
     const moveButton = () => {
-        const maxX = Math.min(window.innerWidth * 0.35, 250);
-        const maxY = Math.min(window.innerHeight * 0.3, 200);
+        // Keep button within visible viewport on mobile
+        const isMobile = window.innerWidth < 600;
+        const maxX = isMobile ? window.innerWidth * 0.25 : Math.min(window.innerWidth * 0.3, 200);
+        const maxY = isMobile ? window.innerHeight * 0.12 : Math.min(window.innerHeight * 0.15, 120);
         const x = (Math.random() - 0.5) * 2 * maxX;
         const y = (Math.random() - 0.5) * 2 * maxY;
         setPosition({ x, y });
@@ -120,8 +122,9 @@ export default function App() {
         });
     }, []);
 
-    const yesButtonSize = Math.min(noCount * 6 + 16, 60);
-    const yesButtonPadding = Math.min(noCount * 3 + 16, 50);
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 600;
+    const yesButtonSize = isMobile ? Math.min(noCount * 3 + 14, 32) : Math.min(noCount * 5 + 16, 50);
+    const yesButtonPadding = isMobile ? Math.min(noCount * 2 + 10, 24) : Math.min(noCount * 3 + 16, 40);
 
     return (
         <div className={`container ${shake ? 'shake' : ''}`}>
@@ -242,27 +245,29 @@ export default function App() {
                             </motion.p>
                         )}
 
-                        <div className="buttons">
-                            <motion.button
-                                className="yes-btn"
-                                style={{
-                                    fontSize: `${yesButtonSize}px`,
-                                    padding: `${yesButtonPadding}px`,
-                                }}
-                                onClick={handleYesClick}
-                                whileHover={{ scale: 1.15 }}
-                                whileTap={{ scale: 0.95 }}
-                                animate={{
-                                    boxShadow: [
-                                        '0 0 20px rgba(46, 204, 113, 0.4)',
-                                        '0 0 40px rgba(46, 204, 113, 0.8)',
-                                        '0 0 20px rgba(46, 204, 113, 0.4)',
-                                    ]
-                                }}
-                                transition={{ boxShadow: { repeat: Infinity, duration: 1.5 } }}
-                            >
-                                Yes 💖
-                            </motion.button>
+                        <div className="buttons-wrapper">
+                            <div className="buttons">
+                                <motion.button
+                                    className="yes-btn"
+                                    style={{
+                                        fontSize: `${yesButtonSize}px`,
+                                        padding: `${yesButtonPadding}px`,
+                                    }}
+                                    onClick={handleYesClick}
+                                    whileHover={{ scale: 1.15 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    animate={{
+                                        boxShadow: [
+                                            '0 0 20px rgba(46, 204, 113, 0.4)',
+                                            '0 0 40px rgba(46, 204, 113, 0.8)',
+                                            '0 0 20px rgba(46, 204, 113, 0.4)',
+                                        ]
+                                    }}
+                                    transition={{ boxShadow: { repeat: Infinity, duration: 1.5 } }}
+                                >
+                                    Yes 💖
+                                </motion.button>
+                            </div>
 
                             <motion.button
                                 className="no-btn"
@@ -272,7 +277,7 @@ export default function App() {
                                 onClick={moveButton}
                                 whileTap={{ scale: 0.9 }}
                                 style={{
-                                    fontSize: `${Math.max(16 - noCount, 10)}px`,
+                                    fontSize: `${Math.max(14 - noCount * 0.5, 10)}px`,
                                     opacity: Math.max(1 - noCount * 0.05, 0.4),
                                 }}
                             >
